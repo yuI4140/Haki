@@ -174,7 +174,8 @@ fn main() {
             for e in entry {
                 if let Ok(e) = e {
                     let epath   = e.path();
-                    let path_str= epath.clone().into_string().unwrap();
+                    let path_str= convert_osstr_to_str(
+                        epath.as_os_str());
                     let spath=path_str.split_once(".");
                     if let Some(spath) = spath  {
                         if epath.is_file() && spath.1!="c3" {
@@ -191,7 +192,6 @@ fn main() {
                 }
             }
         } 
-        exit(1);
         linker_options(out_dir);
      }
 }
