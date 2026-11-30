@@ -1,20 +1,17 @@
 [package]
-name = "haki"
+name    = "haki"
 version = "0.2.0"
 edition = "2024"
-build = "build.rs"
+build   = "build.rs"
 
 [[bin]]
 name = "haki"
 path = "src/haki.rs"
-[build-dependencies]
-bindgen = "0.73.2"
-
 [dependencies]
 clap = { 
-    version = "4.0",
+    version  = "4.0",
     features = ["derive"] 
 }
 display-info = "0.5.10"
-thiserror = "2.0.21"
-walkdir = "2.5.0"
+thiserror    = "2.0.21"
+walkdir      = "2.5.0"
