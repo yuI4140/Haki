@@ -1,3 +1,6 @@
 [submodule "src/backends/wayland/wayland-protocols"]
 	path = src/backends/wayland/wayland-protocols
 	url = https://gitlab.freedesktop.org/wayland/wayland-protocols.git
+[submodule "src/backends/wayland/wlr-protocols"]
+	path = src/backends/wayland/wlr-protocols
+	url = https://gitlab.freedesktop.org/wlroots/wlr-protocols.git

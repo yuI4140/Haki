@@ -1,11 +1,9 @@
 use std::str::FromStr;
 use std::env;
 mod utils;
-mod wayland;
 mod screenshot_format;
 use screenshot_format::ScreenshotFormat;
 use crate::backends::utils::{check_slurp_grim, check_wayland};
-use crate::backends::wayland::init;
 use crate::haki_error::HakiError;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum BackendKind {
@@ -55,7 +53,6 @@ impl Backend {
     pub fn verify_requirements(&self) -> Result<bool,HakiError> {
        match self.kind {
             BackendKind::Wayland => {
-                init();
                 check_wayland()?;
             }
        }

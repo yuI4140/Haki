@@ -1,0 +1,11 @@
+{
+  "sources": ["bhaki.c3"],
+  "c-sources": ["wayland_window.c", "xdg_shell.c"],
+  "c-include-dirs": ["."],
+  "linked-libraries": ["wayland-client"],
+  "targets": {
+    "bhaki": {
+      "type": "executable"
+    }
+  }
+}
