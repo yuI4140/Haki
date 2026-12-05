@@ -7,20 +7,25 @@ render_frame :: proc  "c" (state:^State) {
     // 4 bytes per pixel (ARGB8888)
     stride:= state.width * 4;
     size  := stride * state.height;
-    // 1. Create shared memory and wl_buffer (usually wrapped in a helper)
+    // Create fd
     fd:=allocate_shm_file(cast(posix.off_t)size);
     defer posix.close(fd)
+    // allocate pixels
     pixels:=posix.mmap(nil,cast(c.size_t)size,
         {.READ,.WRITE},{.SHARED}, fd, 0);
     assert_contextless(pixels!=nil || 
         pixels == posix.MAP_FAILED,
         "Pixels cannot be nil or MAP_FAILED")
+    // create shm pool
     pool := wl.shm_create_pool(state.shm,
               cast(i32)fd,cast(i32)size);
+    // create buffer
     buffer := wl.shm_pool_create_buffer(pool, 0,
         state.width,state.height,
         stride, wl.shm_format.argb8888);
     wl.shm_pool_destroy(pool);
+
+    // fill with color #CF0041 with 0xFF as Alpha
     dpixels:=cast([^]u32)pixels;
     assert_contextless(dpixels!=nil,
         "dpixels cannot be nil")
@@ -29,10 +34,12 @@ render_frame :: proc  "c" (state:^State) {
     }
     pixels=cast(rawptr)dpixels;
     posix.munmap(pixels,cast(c.size_t)size);
-    //// 3. Attach buffer and commit to display it on screen
+    //// Attach buffer 
     wl.surface_attach(state.surface,buffer,0,0);
+    //// set damage to send an event to update screen
     wl.surface_damage(state.surface,
         0,0,state.width,state.height);
+    // commit the event
     wl.surface_commit(state.surface);
 }
 layer_surface_configure :: proc "c" ( data:rawptr,
