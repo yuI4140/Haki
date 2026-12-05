@@ -24,8 +24,7 @@ render_frame :: proc  "c" (state:^State) {
         state.width,state.height,
         stride, wl.shm_format.argb8888);
     wl.shm_pool_destroy(pool);
-
-    // fill with color #CF0041 with 0xFF as Alpha
+    // fill with color #CF0041 with 0x10 as Alpha
     dpixels:=cast([^]u32)pixels;
     assert_contextless(dpixels!=nil,
         "dpixels cannot be nil")
