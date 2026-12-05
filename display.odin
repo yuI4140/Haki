@@ -1,0 +1,25 @@
+package main
+import wl "vendor/wayland"
+setup_display :: proc "c" (state:^State) {
+    state.display = wl.display_connect(nil)
+
+    assert_contextless(state.display != nil, 
+        "Display cannot be nil")
+
+    state.registry = wl.display_get_registry(state.display)
+
+    assert_contextless(state.registry != nil,
+        "Registry cannot be nil")
+
+    wl.registry_add_listener(state.registry, 
+        &state.registry_listener, state)
+
+    wl.display_roundtrip(state.display)
+
+    assert_contextless(state.compositor != nil, 
+        "Compositor cannot be nil")
+
+    assert_contextless(state.layer_shell != nil,
+        "Layer shell cannot be nil")
+}
+

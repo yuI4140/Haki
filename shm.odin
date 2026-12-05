@@ -2,8 +2,8 @@ package main
 
 import "core:sys/posix"
 
-randname :: proc(buf: []u8) {
-	assert(len(buf) >= 6)
+randname :: proc "c" (buf: []u8) {
+	assert_contextless(len(buf) >= 6)
 
 	ts: posix.timespec
 	_ = posix.clock_gettime(.REALTIME, &ts)
@@ -15,7 +15,7 @@ randname :: proc(buf: []u8) {
 	}
 }
 
-create_shm_file :: proc() -> posix.FD {
+create_shm_file :: proc "c" () -> posix.FD {
 	for retries := 100; retries > 0; retries -= 1 {
 		// "/wl_shm-" + six generated characters + NUL
 		name: [15]u8 = { '/', 'w', 'l', '_', 's', 'h', 'm', '-', 'X', 'X', 'X', 'X', 'X', 'X', 0 }
@@ -38,7 +38,7 @@ create_shm_file :: proc() -> posix.FD {
 	return -1
 }
 
-allocate_shm_file :: proc(size: posix.off_t) -> posix.FD {
+allocate_shm_file :: proc "c" (size: posix.off_t) -> posix.FD {
 	fd := create_shm_file()
 	if fd < 0 {
 		return -1
