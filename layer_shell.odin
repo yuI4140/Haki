@@ -1,22 +1,35 @@
 package main
 import wl "vendor/wayland"
+import "core:c/libc"
+import "core:math"
 import    "core:sys/posix"
 import    "core:c"
 import xdg"vendor/wayland/xdg"
-render_frame :: proc  "c" (state:^State) {
+Colors :: enum {
+    RED    = 0xFF0000,
+    GREEN  = 0x00FF00,
+    BLUE   = 0x0000FF,
+    YELLOW = 0xFFFF00,
+    BLACK  = 0x000000,
+    WHITE  = 0xFFFFFF,
+}
+render_frame :: proc  "c" (state:^State,color:Colors) {
     // 4 bytes per pixel (ARGB8888)
     stride:= state.width * 4;
     size  := stride * state.height;
-    // 1. Create shared memory and wl_buffer (usually wrapped in a helper)
+    // Create fd
     fd:=allocate_shm_file(cast(posix.off_t)size);
     defer posix.close(fd)
+    // allocate pixels
     pixels:=posix.mmap(nil,cast(c.size_t)size,
         {.READ,.WRITE},{.SHARED}, fd, 0);
     assert_contextless(pixels!=nil || 
         pixels == posix.MAP_FAILED,
         "Pixels cannot be nil or MAP_FAILED")
+    // create pool
     pool := wl.shm_create_pool(state.shm,
               cast(i32)fd,cast(i32)size);
+    // create buffer based on pool
     buffer := wl.shm_pool_create_buffer(pool, 0,
         state.width,state.height,
         stride, wl.shm_format.argb8888);
@@ -24,12 +37,17 @@ render_frame :: proc  "c" (state:^State) {
     dpixels:=cast([^]u32)pixels;
     assert_contextless(dpixels!=nil,
         "dpixels cannot be nil")
+    percentage:=0.35;
+    alpha:u32=cast(u32)(math.ceil(cast(f32)percentage*cast(f32)0xFF))
+    fcolor:=((alpha & 0xFF) << 24) | (cast(u32)color & 0x00FFFFFF)
+    assert_contextless(fcolor&0xFF000000==alpha<<24,
+        "Alpha is not set well")
     for i:i32= 0; i < state.width * state.height;i+=1 {
-        dpixels[i] = 0x10CF0041
+        dpixels[i] = fcolor
     }
     pixels=cast(rawptr)dpixels;
     posix.munmap(pixels,cast(c.size_t)size);
-    //// 3. Attach buffer and commit to display it on screen
+    // Attach buffer and commit to display it on screen
     wl.surface_attach(state.surface,buffer,0,0);
     wl.surface_damage(state.surface,
         0,0,state.width,state.height);
@@ -43,7 +61,7 @@ layer_surface_configure :: proc "c" ( data:rawptr,
     state.height= cast(i32)height
     xdg.layer_surface_v1_ack_configure(surface,serial);
      if width > 0 && height > 0 {
-        render_frame(state)
+        render_frame(state,.BLACK)
     }
 }
 setup_layer_shell :: proc "c"(state:^State){
