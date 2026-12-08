@@ -1,6 +1,7 @@
 package main
 import wl "vendor/wayland"
-setup_display :: proc "c" (state:^State) {
+import "core:c/libc"
+setup_display :: proc (state:^State) {
     state.display = wl.display_connect(nil)
 
     assert_contextless(state.display != nil, 
@@ -20,6 +21,11 @@ setup_display :: proc "c" (state:^State) {
         "Compositor cannot be nil")
 
     assert_contextless(state.layer_shell != nil,
-        "Layer shell cannot be nil")
+        "Layer shell is not suppported")
+
+    if (state.alpha_modifier == nil){
+        libc.printf("alpha_modifier is not supported\n") 
+        append(&state.unsupported, "alpha_modifier")
+    }
 }
 
