@@ -1,9 +1,10 @@
 package main
 import wl "vendor/wayland"
-import "core:fmt"
-import "core:mem"
-import xdg"vendor/wayland/xdg"
-import wp "vendor/wayland/wp"
+import    "vendor:egl"
+import    "core:fmt"
+import    "core:mem"
+import    "vendor/wayland/xdg"
+import    "vendor/wayland/wp"
 State :: struct {
     display           : ^wl.display,
     registry          : ^wl.registry,
@@ -26,6 +27,7 @@ State :: struct {
     last_enter_serial :  u32,
     height            :  i32,
     width             :  i32,
+    stride            :  i32,
     dpremultiply_alpha:  bool,
     // know if a ext is supported
     unsupported       :  [dynamic]cstring,
