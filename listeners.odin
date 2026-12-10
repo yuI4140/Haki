@@ -1,22 +1,39 @@
 package main
 import wl "vendor/wayland"
 import xdg "vendor/wayland/xdg"
-RegistryGlobal :: proc "c" (rawptr, ^wl.registry,
-        u32, cstring, u32)
-LayerSurfaceConfigure ::  proc "c"(
-    rawptr,^xdg.layer_surface_v1,u32,u32,u32)
-PointerHandleEnter    :: proc "c" (
-    rawptr,^wl.pointer, u32, ^wl.surface, i32, i32
+
+BufferRelease :: proc "c" (
+    data: rawptr, buffer: ^wl.buffer,
 )
-PointerHandleLeave    :: proc "c" (
-    rawptr, ^wl.pointer, u32, ^wl.surface
+RegistryGlobal :: proc "c" (
+    data: rawptr, registry: ^wl.registry,
+    name: u32, interface: cstring, version: u32,
 )
-PointerHandleMotion   :: proc "c" (
-   rawptr, ^wl.pointer, u32, i32, i32
+LayerSurfaceConfigure :: proc "c" (
+    data: rawptr, layer_surface: ^xdg.layer_surface_v1,
+    serial: u32, width: u32, height: u32,
 )
-PointerHandleButton   :: proc "c" (
-  rawptr, ^wl.pointer, u32, u32, u32,
-  wl.pointer_button_state
+PointerHandleEnter :: proc "c" (
+    data: rawptr, pointer: ^wl.pointer,
+    serial: u32, surface: ^wl.surface,
+    surface_x: i32, surface_y: i32,
+)
+PointerHandleLeave :: proc "c" (
+    data: rawptr, pointer: ^wl.pointer,
+    serial: u32, surface: ^wl.surface,
+)
+PointerHandleMotion :: proc "c" (
+    data: rawptr, pointer: ^wl.pointer, time: u32,
+    surface_x: i32, surface_y: i32,
+)
+PointerHandleButton :: proc "c" (
+    data: rawptr, pointer: ^wl.pointer,
+    serial: u32, time: u32, button: u32,
+    state: wl.pointer_button_state,
+)
+SeatCapabilities :: proc "c" (
+    data: rawptr, seat_: ^wl.seat,
+    capabilities_: wl.seat_capability
 )
 PointerHandle :: struct {
     enter: PointerHandleEnter,
@@ -25,9 +42,11 @@ PointerHandle :: struct {
     button: PointerHandleButton,
 }
 Listeners :: struct {
-    registry_global        :RegistryGlobal,
-    layer_surface_configure:LayerSurfaceConfigure,
+    registry_global        : RegistryGlobal,
+    layer_surface_configure: LayerSurfaceConfigure,
     pointer_handle         : PointerHandle,
+    buffer_release         : BufferRelease,
+    seat_capabilities      : SeatCapabilities,
 }
 setup_listeners :: proc "c" (
     state:^State, listeners:Listeners){
@@ -38,6 +57,12 @@ setup_listeners :: proc "c" (
     state.layer_listener = xdg.layer_surface_v1_listener{
         configure    = listeners.layer_surface_configure, 
         closed       = nil,
+    }
+    state.buffer_listener = wl.buffer_listener {
+        release= listeners.buffer_release,
+    }
+    state.seat_listener = wl.seat_listener {
+        capabilities = listeners.seat_capabilities, 
     }
     state.pointer_listener = wl.pointer_listener {
         enter  = listeners.pointer_handle.enter,

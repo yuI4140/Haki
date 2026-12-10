@@ -41,6 +41,12 @@ registry_global:: proc "c" (
                 &wp.alpha_modifier_v1_interface, 1)
             )
         }
+        case wl.output_interface.name: {
+            state.output=cast(type_of(state.output))(
+                setstate_of(binder,
+                &wl.output_interface, 4)
+            )
+        }
         case wl.seat_interface.name: {
             state.seat=cast(type_of(state.seat))(
                 setstate_of(binder,

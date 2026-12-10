@@ -44,7 +44,11 @@ swap_rb :: proc "c" (pixels: [^]u32, count: i32) {
     }
 }
 
-render_frame :: proc "c" (state: ^State, color: Colors, opacity: f32) {
+buffer_release :: proc "c" (data: rawptr, buffer:^wl.buffer) {
+    libc.printf("Destory buffer")
+    wl.buffer_destroy(buffer)
+}
+render_frame :: proc "c" (state: ^State) {
     state.stride = state.width * 4
     size         := state.stride * state.height
 
@@ -55,27 +59,23 @@ render_frame :: proc "c" (state: ^State, color: Colors, opacity: f32) {
         {.READ, .WRITE}, {.SHARED}, fd, 0)
     assert_contextless(pixels != nil && pixels != posix.MAP_FAILED,
         "Pixels cannot be nil or MAP_FAILED")
-
     pool := wl.shm_create_pool(state.shm, cast(i32)fd, cast(i32)size)
     buffer := wl.shm_pool_create_buffer(pool, 0,
         state.width, state.height,
         state.stride, wl.shm_format.argb8888)
+    wl.buffer_add_listener(buffer,&state.buffer_listener,state)
     defer wl.shm_pool_destroy(pool)
 
     dpixels := cast([^]u32)pixels
     assert_contextless(dpixels != nil, "dpixels cannot be nil")
-
     canvas := olivec.canvas(dpixels,
         cast(uint)state.width,
         cast(uint)state.height,
         cast(uint)state.width)
 
     if !state.dpremultiply_alpha {
-        argb := premultiply_hex_with_alpha(cast(u32)color, opacity)
-        olivec.fill(canvas, argb_to_hex(argb))
+        olivec.fill(canvas, argb_to_hex(state.alpha_layer_color))
     }
-    olivec.frame(canvas,state.width/2,state.height/2,
-                100, 100,2, cast(u32)Colors.RED)
     posix.munmap(pixels, cast(c.size_t)size)
     wl.surface_attach(state.surface, buffer, 0, 0)
     wl.surface_damage_buffer(state.surface, 0, 0, state.width, state.height)
@@ -94,7 +94,7 @@ layer_surface_configure :: proc "c" (
     state.height = cast(i32)height
     xdg.layer_surface_v1_ack_configure(surface, serial)
     if width > 0 && height > 0 {
-        render_frame(state, .WHITE, 0.2)
+       render_frame(state)
     }
 }
 
@@ -109,8 +109,13 @@ setup_layer_shell :: proc "c" (state: ^State) {
                  state.alpha_modifier, state.surface)
              wp.alpha_modifier_surface_v1_set_multiplier(
                  state.alpha_surface,
-                 cast(u32)(cast(f32)0.5 * cast(f32)libc.UINT32_MAX))
+                 cast(u32)(cast(f32)state.opacity * cast(f32)libc.UINT32_MAX))
          }
+     }
+
+     if !state.dpremultiply_alpha {
+        state.alpha_layer_color = premultiply_hex_with_alpha(
+                cast(u32)state.plain_layer_color, state.opacity)
      }
     state.layer_surface = xdg.layer_shell_v1_get_layer_surface(
         state.layer_shell,
