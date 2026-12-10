@@ -1,7 +1,8 @@
 package main
 import wl "vendor/wayland"
-import xdg"vendor/wayland/xdg"
-import wp "vendor/wayland/wp"
+import    "core:c/libc"
+import    "vendor/wayland/xdg"
+import    "vendor/wayland/wp"
 Binder :: struct {
     name: u32,
     registry:^wl.registry,
@@ -26,12 +27,12 @@ registry_global:: proc "c" (
         case wl.compositor_interface.name:{
             state.compositor=cast(type_of(state.compositor))(
                 setstate_of(binder,
-                &wl.compositor_interface, 4))
+                &wl.compositor_interface, 6))
         } 
         case xdg.layer_shell_v1_interface.name:{
             state.layer_shell=cast(type_of(state.layer_shell))(
                 setstate_of(binder,
-                &xdg.layer_shell_v1_interface, 1)
+                &xdg.layer_shell_v1_interface, 5)
             )
         } 
         case wp.alpha_modifier_v1_interface.name:{
@@ -40,23 +41,17 @@ registry_global:: proc "c" (
                 &wp.alpha_modifier_v1_interface, 1)
             )
         }
-        case wp.cursor_shape_manager_v1_interface.name:{
-            state.cursor_manger=cast(type_of(state.cursor_manger))(
+        case wl.seat_interface.name: {
+            state.seat=cast(type_of(state.seat))(
                 setstate_of(binder,
-                &wp.cursor_shape_manager_v1_interface, 1)
-            )
-        }
-        case wp.cursor_shape_device_v1_interface.name:{
-            state.cursor_device=cast(type_of(state.cursor_device))(
-                setstate_of(binder,
-                &wp.cursor_shape_device_v1_interface, 1)
+                &wl.seat_interface, 9)
             )
         }
         case wl.shm_interface.name: {
                 state.shm=cast(^wl.shm)(
                 setstate_of(binder,
                 &wl.shm_interface,
-                1))
+                2))
         }
     }
 }

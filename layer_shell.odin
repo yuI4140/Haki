@@ -70,12 +70,12 @@ render_frame :: proc "c" (state: ^State, color: Colors, opacity: f32) {
         cast(uint)state.height,
         cast(uint)state.width)
 
-    argb := premultiply_hex_with_alpha(cast(u32)color, opacity)
-    olivec.fill(canvas, argb_to_hex(argb))
-
+    if !state.dpremultiply_alpha {
+        argb := premultiply_hex_with_alpha(cast(u32)color, opacity)
+        olivec.fill(canvas, argb_to_hex(argb))
+    }
     olivec.frame(canvas,state.width/2,state.height/2,
                 100, 100,2, cast(u32)Colors.RED)
-
     posix.munmap(pixels, cast(c.size_t)size)
     wl.surface_attach(state.surface, buffer, 0, 0)
     wl.surface_damage_buffer(state.surface, 0, 0, state.width, state.height)
@@ -112,7 +112,6 @@ setup_layer_shell :: proc "c" (state: ^State) {
                  cast(u32)(cast(f32)0.5 * cast(f32)libc.UINT32_MAX))
          }
      }
-
     state.layer_surface = xdg.layer_shell_v1_get_layer_surface(
         state.layer_shell,
         state.surface,
