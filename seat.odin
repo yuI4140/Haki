@@ -1,13 +1,18 @@
 package main
 import wl "vendor/wayland"
 import    "core:c/libc"
+seat_name         :: proc "c" (
+    data: rawptr, seat: ^wl.seat,
+    name: cstring)
+{
+    libc.printf("SeatName: %s\n",name)
+}
 seat_capabilities :: proc "c" (
     data: rawptr, seat: ^wl.seat,
     capabilities: wl.seat_capability
 ){
-    state := cast(^State)data
-    state.pointer = wl.seat_get_pointer(seat)
-    wl.pointer_add_listener(state.pointer, &state.pointer_listener, state)
+    state:=cast(^State)data;
+    libc.printf("capabilities: %d\n",capabilities);
 }
 mouse_motion :: proc "c" (
     data: rawptr, pointer: ^wl.pointer, time: u32,

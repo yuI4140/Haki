@@ -35,6 +35,10 @@ SeatCapabilities :: proc "c" (
     data: rawptr, seat_: ^wl.seat,
     capabilities_: wl.seat_capability
 )
+SeatName         ::  proc "c" (
+    data: rawptr, seat: ^wl.seat,
+    name: cstring
+)
 PointerHandle :: struct {
     enter: PointerHandleEnter,
     leave: PointerHandleLeave,
@@ -47,6 +51,7 @@ Listeners :: struct {
     pointer_handle         : PointerHandle,
     buffer_release         : BufferRelease,
     seat_capabilities      : SeatCapabilities,
+    seat_name              : SeatName,
 }
 setup_listeners :: proc "c" (
     state:^State, listeners:Listeners){
@@ -63,6 +68,7 @@ setup_listeners :: proc "c" (
     }
     state.seat_listener = wl.seat_listener {
         capabilities = listeners.seat_capabilities, 
+        name = listeners.seat_name,
     }
     state.pointer_listener = wl.pointer_listener {
         enter  = listeners.pointer_handle.enter,

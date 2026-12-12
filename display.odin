@@ -24,7 +24,8 @@ setup_display :: proc (state:^State) {
         "Layer shell is not suppported")
     assert_contextless(state.seat != nil,
         "Seat is not suppported")
-
+    wl.seat_add_listener(state.seat,
+        &state.seat_listener,state)
     if (state.alpha_modifier == nil){
         libc.printf("alpha_modifier is not supported\n") 
         append(&state.unsupported, "alpha_modifier")

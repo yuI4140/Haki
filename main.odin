@@ -56,6 +56,7 @@ main :: proc(){
             motion=mouse_motion,
         },
         seat_capabilities = seat_capabilities,
+        seat_name         = seat_name,
     }
     setup_listeners(&state,listeners);
     setup_display(&state)
