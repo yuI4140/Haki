@@ -1,9 +1,11 @@
 package main
+
 import wl "vendor/wayland"
+import    "base:runtime"
 import    "core:fmt"
-import    "core:mem"
 import    "vendor/wayland/xdg"
 import    "vendor/wayland/wp"
+
 // TODO list: 
 // - add support for multiple monitors
 State :: struct {
@@ -18,6 +20,9 @@ State :: struct {
     output            : ^wl.output,
     seat              : ^wl.seat,
     seat_listener     : wl.seat_listener,
+    // seats structs
+    keyword           : ^wl.keyboard,
+    keyword_listener  : wl.keyboard_listener,
     pointer           : ^wl.pointer,
     pointer_listener  : wl.pointer_listener,
     // extensions
@@ -39,26 +44,21 @@ State :: struct {
     alpha_layer_color :  [4]u32,
     // know if a ext is supported
     unsupported       :  [dynamic]cstring,
-    //allocator         :   mem.Allocator,
+    //allocator       :   mem.Allocator,
+    ctx               : runtime.Context,
+}
+get_state_ctx :: proc "c" (data:rawptr) -> (^State,runtime.Context) {
+    state:=cast(^State)data;
+    return state,state.ctx
 }
 main :: proc(){
     state:State=State{}
+    state.ctx=runtime.default_context();
     // init
     state.opacity=0.2;
     state.plain_layer_color=Colors.WHITE;
-    fmt.printfln("StateSize: %d",size_of(State))
-    // add funcs to listeners
-    listeners:Listeners=(Listeners){
-        registry_global=registry_global,
-        layer_surface_configure=layer_surface_configure,
-        buffer_release=buffer_release,
-        pointer_handle=PointerHandle{
-            motion=mouse_motion,
-        },
-        seat_capabilities = seat_capabilities,
-        seat_name         = seat_name,
-    }
-    setup_listeners(&state,listeners);
+    fmt.printfln("StateSize: %d Bytes",size_of(State))
+    setup_listeners(&state,global_listeners);
     setup_display(&state)
     setup_layer_shell(&state)
     for wl.display_dispatch(state.display)!=-1 {
