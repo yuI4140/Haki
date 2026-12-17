@@ -1,4 +1,4 @@
-package main
+package shm
 
 import "core:sys/posix"
 
@@ -15,7 +15,7 @@ randname :: proc "c" (buf: []u8) {
 	}
 }
 
-create_shm_file :: proc "c" () -> posix.FD {
+create_file :: proc "c" () -> posix.FD {
 	for retries := 100; retries > 0; retries -= 1 {
 		// "/wl_shm-" + six generated characters + NUL
 		name: [15]u8 = { '/', 'w', 'l', '_', 's', 'h', 'm', '-', 'X', 'X', 'X', 'X', 'X', 'X', 0 }
@@ -38,8 +38,8 @@ create_shm_file :: proc "c" () -> posix.FD {
 	return -1
 }
 
-allocate_shm_file :: proc "c" (size: posix.off_t) -> posix.FD {
-	fd := create_shm_file()
+allocate_file :: proc "c" (size: posix.off_t) -> posix.FD {
+	fd := create_file()
 	if fd < 0 {
 		return -1
 	}

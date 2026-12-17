@@ -1,13 +1,15 @@
-package main
-
-import wl "vendor/wayland"
+package gstate
+import wl "../vendor/wayland"
+import    "../vendor/wayland/xdg"
+import    "../vendor/wayland/wp"
+import    "colors"
 import    "base:runtime"
-import    "core:fmt"
-import    "vendor/wayland/xdg"
-import    "vendor/wayland/wp"
 
 // TODO list: 
 // - add support for multiple monitors
+Unsupported :: bit_set[ enum {
+    AlphaModifier,
+}]
 State :: struct {
     display           : ^wl.display,
     registry          : ^wl.registry,
@@ -38,12 +40,12 @@ State :: struct {
     height            :  i32,
     width             :  i32,
     stride            :  i32,
-    dpremultiply_alpha:  bool,
+    premultiply_alpha:  bool,
     opacity           :  f32,
-    plain_layer_color :  Colors,
+    plain_layer_color :  colors.Colors,
     alpha_layer_color :  [4]u32,
     // know if a ext is supported
-    unsupported       :  [dynamic]cstring,
+    unsupported       :  Unsupported,
     //allocator       :   mem.Allocator,
     ctx               : runtime.Context,
 }
@@ -51,16 +53,6 @@ get_state_ctx :: proc "c" (data:rawptr) -> (^State,runtime.Context) {
     state:=cast(^State)data;
     return state,state.ctx
 }
-main :: proc(){
-    state:State=State{}
-    state.ctx=runtime.default_context();
-    // init
-    state.opacity=0.2;
-    state.plain_layer_color=Colors.WHITE;
-    fmt.printfln("StateSize: %d Bytes",size_of(State))
-    setup_listeners(&state,global_listeners);
-    setup_display(&state)
-    setup_layer_shell(&state)
-    for wl.display_dispatch(state.display)!=-1 {
-    }
+get_ctx :: proc() -> runtime.Context {
+    return runtime.default_context()
 }

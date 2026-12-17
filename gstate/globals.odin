@@ -1,8 +1,9 @@
-package main
-import wl "vendor/wayland"
-import    "core:c/libc"
-import    "vendor/wayland/xdg"
-import    "vendor/wayland/wp"
+package gstate
+
+import wl "../vendor/wayland"
+import    "../vendor/wayland/xdg"
+import    "../vendor/wayland/wp"
+
 Binder :: struct {
     name: u32,
     registry:^wl.registry,
